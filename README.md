@@ -58,7 +58,7 @@ WordPress/
 Preencher apenas depois da instalação local:
 
 - **URL:** http://localhost/wp-admin/
-- **Utilizador:** A PREENCHER
+- **Utilizador:** `dinis-admin`
 - **Password:** A PREENCHER
 
 **Segurança:** nunca fazer commit do ficheiro `.env`, passwords MySQL reais ou tokens. O `.env.example` contém apenas valores exemplificativos.
