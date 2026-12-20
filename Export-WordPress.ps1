@@ -13,8 +13,17 @@ if ($LASTEXITCODE -ne 0 -or $services -notcontains "db" -or $services -notcontai
 }
 
 Write-Host "A exportar a base de dados..."
-docker compose exec -T db sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --set-gtid-purged=OFF wordpress' > "db/backup.sql"
-if ($LASTEXITCODE -ne 0) { throw "Falha ao criar db/backup.sql." }
+$dumpLines = @(docker compose exec -T db sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --set-gtid-purged=OFF wordpress')
+$dumpExitCode = $LASTEXITCODE
+if ($dumpExitCode -ne 0) { throw "Falha ao criar db/backup.sql." }
+
+# Grava UTF-8 sem BOM para evitar problemas ao importar o dump MySQL.
+$dumpText = [string]::Join("`n", $dumpLines) + "`n"
+[System.IO.File]::WriteAllText(
+    (Join-Path $PSScriptRoot "db/backup.sql"),
+    $dumpText,
+    [System.Text.UTF8Encoding]::new($false)
+)
 
 $backup = Get-Item "db/backup.sql"
 if ($backup.Length -lt 100) { throw "O backup parece vazio ou incompleto." }
